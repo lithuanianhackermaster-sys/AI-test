@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Mind Challenge - 70 Levels</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 95%;
+            position: relative;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .level-info {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .timer {
+            font-size: 20px;
+            color: #764ba2;
+            font-weight: bold;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .restart-btn {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .restart-btn:hover {
+            background: #ff5252;
+            transform: scale(1.05);
+        }
+
+        .skip-btn {
+            background: #ffa502;
+            color: white;
+        }
+
+        .skip-btn:hover {
+            background: #ff8800;
+            transform: scale(1.05);
+        }
+
+        .hint-btn {
+            background: #4ecdc4;
+            color: white;
+        }
+
+        .hint-btn:hover {
+            background: #45b7af;
+            transform: scale(1.05);
+        }
+
+        .challenge-description {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 18px;
+            text-align: center;
+        }
+
+        .game-area {
+            min-height: 400px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            position: relative;
+        }
+
+        .draggable {
+            width: 80px;
+            height: 80px;
+            border-radius: 10px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 32px;
+            cursor: move;
+            transition: all 0.3s;
+            position: relative;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .draggable:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .draggable.dragging {
+            opacity: 0.5;
+        }
+
+        .drop-zone {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 20px;
+            min-height: 120px;
+            background: white;
+            transition: all 0.3s;
+        }
+
+        .drop-zone.drag-over {
+            background: #e3f2fd;
+            border-color: #2196f3;
+            transform: scale(1.02);
+        }
+
+        .success-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 40px 60px;
+            border-radius: 20px;
+            font-size: 32px;
+            font-weight: bold;
+            z-index: 1000;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            transition: transform 0.3s;
+        }
+
+        .success-message.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.5s;
+        }
+
+        .clickable-item {
+            display: inline-block;
+            padding: 15px 25px;
+            margin: 5px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .clickable-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .grid-container {
+            display: grid;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .grid-item {
+            aspect-ratio: 1;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .sequence-input {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .sequence-slot {
+            width: 60px;
+            height: 60px;
+            border: 3px solid #667eea;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 28px;
+            background: white;
+        }
+
+        .pattern-display {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .pattern-item {
+            width: 70px;
+            height: 70px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 32px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            font-size: 18px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            display: block;
+            margin: 20px auto;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        .hint-text {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            color: #856404;
+            font-weight: bold;
+            display: none;
+        }
+
+        .hint-text.show {
+            display: block;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .pulse {
+            animation: pulse 1s infinite;
+        }
+
+        .stars {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .star {
+            font-size: 24px;
+            color: #ffd700;
+        }
+
+        .ad-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .ad-overlay.show {
+            display: flex;
+        }
+
+        .ad-container {
+            background: linear-gradient(135deg, #ff6b00 0%, #ff0080 100%);
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            color: white;
+            box-shadow: 0 20px 60px rgba(255, 0, 128, 0.5);
+            animation: adPulse 0.5s infinite alternate;
+        }
+
+        @keyframes adPulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.02); }
+        }
+
+        .ad-title {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.5);
+        }
+
+        .ad-text {
+            font-size: 24px;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .ad-close-btn {
+            background: white;
+            color: #ff0080;
+            padding: 15px 40px;
+            font-size: 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .ad-close-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        .ad-timer {
+            font-size: 18px;
+            margin-top: 15px;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <div class="level-info">Level <span id="currentLevel">1</span>/70</div>
+            <div class="timer">Time: <span id="timeDisplay">10s</span></div>
+            <div class="controls">
+                <button class="hint-btn" onclick="showHint()">💡 Hint</button>
+                <button class="skip-btn" onclick="showAd()">⏭️ Skip</button>
+                <button class="restart-btn" onclick="restartLevel()">🔄 Restart</button>
+            </div>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width: 1.43%"></div>
+        </div>
+
+        <div class="challenge-description" id="challengeDesc"></div>
+        
+        <div class="hint-text" id="hintText"></div>
+        
+        <div class="game-area" id="gameArea"></div>
+        
+        <div class="stars" id="starsDisplay"></div>
+    </div>
+
+    <div class="success-message" id="successMessage">Level Complete! 🎉</div>
+
+    <div class="ad-overlay" id="adOverlay">
+        <div class="ad-container">
+            <div class="ad-title">🛍️ TEMU 🛍️</div>
+            <div class="ad-text" id="adText"></div>
+            <button class="ad-close-btn" id="adCloseBtn" disabled>Wait <span id="adTimer">5</span>s...</button>
+            <div class="ad-timer">Watch the ad to skip this level!</div>
+        </div>
+    </div>
+
+    <script>
+        let currentLevel = 1;
+        let timeRemaining = 10;
+        let maxTimeForLevel = 10;
+        let timerInterval;
+        let levelData = {};
+        let adTimer;
+        let audioContext;
+        
+        const temuAds = [
+            "🎉 Shop like a BILLIONAIRE! 💰 Download TEMU NOW and get 90% OFF EVERYTHING! Limited time offer! Your wallet will thank you! 🛒✨",
+            "🔥 TEMU TEMU TEMU! 🔥 Why pay MORE when you can pay LESS?! 🤑 Free shipping! Free returns! Free EVERYTHING! Download the app NOW! 📱💸",
+            "⚡ SHOCKING PRICES! ⚡ $1 for a DRONE?! $2 for a LAPTOP?! 🤯 It's REAL on TEMU! Shop now before it's too late! Your neighbors are already shopping! 🏃‍♂️💨",
+            "🌟 TEMU - Shop Smart, Save BIG! 🌟 Why go to the store when TEMU delivers to your DOOR?! 🚪📦 Download NOW and get $100 coupon bundle! Limited spots! ⏰",
+            "💎 LUXURY for PENNIES! 💎 Designer bags! Electronics! Furniture! ALL under $10 on TEMU! 🎁 Your friends will be JEALOUS! Download the app and start saving TODAY! 🤩💳"
+        ];
+
+        function playBeep(frequency, duration) {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = frequency;
+            oscillator.type = 'square';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+
+        function playAnnoyingBeeps() {
+            playBeep(800, 0.1);
+            setTimeout(() => playBeep(1000, 0.1), 100);
+            setTimeout(() => playBeep(1200, 0.1), 200);
+            setTimeout(() => playBeep(1500, 0.15), 300);
+        }
+
+        function showAd() {
+            clearInterval(timerInterval);
+            
+            const adOverlay = document.getElementById('adOverlay');
+            const adText = document.getElementById('adText');
+            const adCloseBtn = document.getElementById('adCloseBtn');
+            const adTimerDisplay = document.getElementById('adTimer');
+            
+            // Random ad
+            const randomAd = temuAds[Math.floor(Math.random() * temuAds.length)];
+            adText.textContent = randomAd;
+            
+            adOverlay.classList.add('show');
+            
+            // Play annoying beeps
+            playAnnoyingBeeps();
+            
+            let adTimeLeft = 5;
+            adCloseBtn.disabled = true;
+            adCloseBtn.textContent = `Wait ${adTimeLeft}s...`;
+            
+            adTimer = setInterval(() => {
+                adTimeLeft--;
+                adTimerDisplay.textContent = adTimeLeft;
+                adCloseBtn.textContent = `Wait ${adTimeLeft}s...`;
+                
+                // Random beeps during ad
+                if (Math.random() > 0.5) {
+                    playBeep(Math.random() * 1000 + 500, 0.1);
+                }
+                
+                if (adTimeLeft <= 0) {
+                    clearInterval(adTimer);
+                    adCloseBtn.disabled = false;
+                    adCloseBtn.textContent = 'Skip Level! 🎉';
+                    adCloseBtn.onclick = closeAdAndSkip;
+                    playAnnoyingBeeps();
+                }
+            }, 1000);
+        }
+
+        function closeAdAndSkip() {
+            const adOverlay = document.getElementById('adOverlay');
+            adOverlay.classList.remove('show');
+            
+            playBeep(2000, 0.2);
+            
+            // Skip to next level
+            clearInterval(timerInterval);
+            showSuccess();
+        }
+
+        const levels = [
+            // Levels 1-10: Sorting & Categorization
+            { type: 'sort', desc: 'Sort the shapes by color into the correct boxes', items: ['🔴', '🔵', '🟢', '🔴', '🔵', '🟢'], categories: ['Red', 'Blue', 'Green'], correctMap: {'🔴': 'Red', '🔵': 'Blue', '🟢': 'Green'}, hint: 'Match each shape to its color category' },
+            { type: 'sort', desc: 'Organize animals by their habitat', items: ['🐠', '🦁', '🦅', '🐋', '🐯', '🦜'], categories: ['Water', 'Land', 'Sky'], correctMap: {'🐠': 'Water', '🦁': 'Land', '🦅': 'Sky', '🐋': 'Water', '🐯': 'Land', '🦜': 'Sky'}, hint: 'Think about where each animal lives' },
+            { type: 'pattern', desc: 'Complete the pattern: 🔵🔴🔵🔴🔵?', answer: '🔴', options: ['🔴', '🔵', '🟢', '🟡'], hint: 'Look at the alternating colors' },
+            { type: 'memory', desc: 'Remember the sequence and repeat it', sequence: ['🌟', '🌙', '⭐', '🌟'], hint: 'Pay attention to the order' },
+            { type: 'order', desc: 'Arrange numbers from smallest to largest', items: ['7', '2', '9', '1', '5'], correctOrder: ['1', '2', '5', '7', '9'], hint: '1 is the smallest' },
+            { type: 'match', desc: 'Match opposite emotions', pairs: [['😊', '😢'], ['😡', '😌'], ['😱', '😴']], hint: 'Happy matches with sad' },
+            { type: 'count', desc: 'Count how many stars are there', items: ['⭐', '⭐', '⭐', '⭐', '⭐', '⭐', '⭐'], answer: 7, hint: 'Count them one by one' },
+            { type: 'pattern', desc: 'What comes next? 🍎🍊🍎🍊🍎?', answer: '🍊', options: ['🍎', '🍊', '🍋', '🍇'], hint: 'Apple, orange, apple, orange...' },
+            { type: 'choice', desc: 'Which one is different?', items: ['🐶', '🐱', '🐭', '🚗'], answer: '🚗', hint: 'Three are animals, one is not' },
+            { type: 'order', desc: 'Arrange by size: small to large', items: ['🐘', '🐜', '🐕', '🦒'], correctOrder: ['🐜', '🐕', '🦒', '🐘'], hint: 'Ant is the smallest' },
+            
+            // Levels 11-20: Pattern Recognition
+            { type: 'sequence', desc: 'Complete: 2, 4, 6, 8, ?', answer: '10', options: ['9', '10', '12', '14'], hint: 'Add 2 each time' },
+            { type: 'pattern', desc: 'Find the pattern: 🟥🟦🟦🟥🟦🟦?', answer: '🟥', options: ['🟥', '🟦', '🟩', '🟨'], hint: 'One red, two blue, repeat' },
+            { type: 'memory', desc: 'Memorize and repeat: 🎵🎸🎹🎵🎸', sequence: ['🎵', '🎸', '🎹', '🎵', '🎸'], hint: 'Music, guitar, piano...' },
+            { type: 'math', desc: 'If 🍎=1 and 🍊=2, what is 🍎+🍊?', answer: '3', options: ['2', '3', '4', '5'], hint: '1 + 2 = ?' },
+            { type: 'grid', desc: 'Click all the corners', gridSize: 4, pattern: 'corners', hint: 'Four corner squares' },
+            { type: 'sort', desc: 'Group by temperature: hot vs cold', items: ['☀️', '❄️', '🔥', '🧊'], categories: ['Hot', 'Cold'], correctMap: {'☀️': 'Hot', '❄️': 'Cold', '🔥': 'Hot', '🧊': 'Cold'}, hint: 'Fire is hot, ice is cold' },
+            { type: 'pattern', desc: 'Mirror pattern: ◀️▶️▶️◀️ → ?', answer: '◀️▶️▶️◀️', options: ['◀️▶️▶️◀️', '▶️◀️◀️▶️', '◀️◀️▶️▶️'], hint: 'It should be the same' },
+            { type: 'count', desc: 'How many red hearts? ❤️�❤️�❤️💛', answer: 3, hint: 'Count only red hearts' },
+            { type: 'choice', desc: 'Which doesn\'t belong? 🌙⭐☀️💫', items: ['🌙', '⭐', '☀️', '💫'], answer: '☀️', hint: 'Three appear at night' },
+            { type: 'sequence', desc: 'Next in series: 1, 1, 2, 3, 5, ?', answer: '8', options: ['6', '7', '8', '9'], hint: 'Add the previous two numbers' },
+
+            // Levels 21-30: Logic & Reasoning
+            { type: 'logic', desc: 'If all 🐱 are 🐾, and this is a 🐱, it has...?', answer: '🐾', options: ['🐾', '🦴', '🥛', '🐟'], hint: 'All cats have paws' },
+            { type: 'order', desc: 'Sort by speed: slowest to fastest', items: ['🐌', '🚗', '✈️', '🚶'], correctOrder: ['🐌', '🚶', '🚗', '✈️'], hint: 'Snail is slowest' },
+            { type: 'pattern', desc: 'RGB pattern: 🔴🟢🔵🔴🟢?', answer: '🔵', options: ['🔴', '🟢', '🔵', '🟡'], hint: 'Red, Green, Blue repeats' },
+            { type: 'memory', desc: 'Remember the path: ⬆️➡️⬇️➡️⬆️', sequence: ['⬆️', '➡️', '⬇️', '➡️', '⬆️'], hint: 'Up, right, down, right, up' },
+            { type: 'math', desc: 'Solve: 🍎+🍎+🍎=15, 🍎=?', answer: '5', options: ['3', '4', '5', '6'], hint: '15 divided by 3' },
+            { type: 'grid', desc: 'Create a diagonal line', gridSize: 4, pattern: 'diagonal', hint: 'Click from top-left to bottom-right' },
+            { type: 'choice', desc: 'Bigger than 🐕, smaller than 🐘?', items: ['🐜', '🐕', '🦒', '🐘'], answer: '🦒', hint: 'Giraffe fits between' },
+            { type: 'sequence', desc: 'Pattern: 10, 20, 30, 40, ?', answer: '50', options: ['45', '50', '55', '60'], hint: 'Add 10 each time' },
+            { type: 'sort', desc: 'Organize by meal time', items: ['🥞', '🍕', '�'], categories: ['Breakfast', 'Lunch', 'Dinner'], correctMap: {'🥞': 'Breakfast', '🍕': 'Lunch', '🍝': 'Dinner'}, hint: 'Pancakes for breakfast' },
+            { type: 'pattern', desc: 'Complete: 🌕🌖🌗🌘?', answer: '🌑', options: ['🌑', '🌕', '🌓', '🌔'], hint: 'Moon phases decrease' },
+            
+            // Levels 31-40: Advanced Patterns
+            { type: 'memory', desc: 'Memorize colors: 🔴🔵🟢🟡🟣🟠', sequence: ['🔴', '🔵', '🟢', '🟡', '🟣', '🟠'], hint: 'Rainbow order' },
+            { type: 'logic', desc: 'If 🌧️ then ☔. It\'s 🌧️, so...?', answer: '☔', options: ['☀️', '☔', '🌈', '⛄'], hint: 'Rain means umbrella' },
+            { type: 'math', desc: '🌟×2=10, 🌟=?', answer: '5', options: ['3', '4', '5', '6'], hint: 'What times 2 equals 10?' },
+            { type: 'grid', desc: 'Click the corners only', gridSize: 4, pattern: 'corners', hint: 'Four corner squares' },
+            { type: 'sequence', desc: 'Double each: 1, 2, 4, 8, ?', answer: '16', options: ['12', '14', '16', '18'], hint: 'Multiply by 2' },
+            { type: 'order', desc: 'Sort by alphabet', items: ['🍎', '🍌', '🍒', '🍇'], correctOrder: ['🍎', '🍌', '🍒', '🍇'], hint: 'A, B, C, D order' },
+            { type: 'pattern', desc: 'Rotate: ⬆️➡️⬇️⬅️⬆️?', answer: '➡️', options: ['⬆️', '➡️', '⬇️', '⬅️'], hint: 'Clockwise rotation' },
+            { type: 'choice', desc: 'Odd one out: 2️⃣4️⃣6️⃣7️⃣', items: ['2️⃣', '4️⃣', '6️⃣', '7️⃣'], answer: '7️⃣', hint: 'Three are even numbers' },
+            { type: 'memory', desc: 'Repeat backwards: 🎯🎲🎰🎪', sequence: ['🎪', '🎰', '🎲', '🎯'], hint: 'Reverse the order' },
+            { type: 'count', desc: 'Count triangles: 🔺🔻🔺🔺🔻🔺', answer: 4, hint: 'Count only upward triangles' },
+            
+            // Levels 41-50: Complex Challenges
+            { type: 'math', desc: '(🍎+🍊)×2=10, 🍎=2, 🍊=?', answer: '3', options: ['2', '3', '4', '5'], hint: '(2+?)×2=10' },
+            { type: 'pattern', desc: 'Fibonacci: 1,1,2,3,5,8,?', answer: '13', options: ['11', '12', '13', '14'], hint: 'Add previous two: 5+8' },
+            { type: 'grid', desc: 'Make a plus sign (+)', gridSize: 5, pattern: 'plus', hint: 'Vertical and horizontal lines crossing' },
+            { type: 'logic', desc: 'All 🌸 are 🌺. Some 🌺 are 🌹. Are all 🌸 also 🌹?', answer: 'No', options: ['Yes', 'No'], hint: 'Some doesn\'t mean all' },
+            { type: 'sequence', desc: 'Skip count by 3: 3,6,9,12,?', answer: '15', options: ['13', '14', '15', '16'], hint: 'Add 3 to 12' },
+            { type: 'sort', desc: 'Sort by brightness', items: ['🌑', '🌓', '🌕', '🌗'], categories: ['Sorted'], hint: 'New moon to full moon' },
+            { type: 'memory', desc: 'Remember the equation: 5+3-2×4', sequence: ['5', '+', '3', '-', '2', '×', '4'], hint: 'Write it down if needed' },
+            { type: 'pattern', desc: 'Binary: 0,1,0,1,1,0,?', answer: '1', options: ['0', '1'], hint: 'Look at the last three' },
+            { type: 'logic', desc: 'If A>B and B>C, then A?C', answer: '>', options: ['>', '<', '='], hint: 'A is greater than C' },
+            { type: 'count', desc: 'Pairs of socks: 🧦🧦🧦🧦🧦🧦', answer: 3, hint: 'Two socks make one pair' },
+            
+            // Levels 51-60: Expert Level
+            { type: 'math', desc: 'If 🎯=10 and 🎲=6, what is 🎯-🎲+🎯?', answer: '14', options: ['12', '14', '16', '18'], hint: '10-6+10' },
+            { type: 'grid', desc: 'Create a checkerboard pattern', gridSize: 4, pattern: 'checker', hint: 'Alternate colors like a chess board' },
+            { type: 'sequence', desc: 'Prime numbers: 2,3,5,7,11,?', answer: '13', options: ['12', '13', '14', '15'], hint: 'Next prime after 11' },
+            { type: 'choice', desc: 'If today is ☀️ and tomorrow is 🌧️, what was yesterday?', items: ['☀️', '🌧️', '⛅', '❄️'], answer: '☀️', hint: 'Pattern might repeat' },
+            { type: 'pattern', desc: 'Geometric: ⚪🔵🟦🔷?', answer: '🔹', options: ['🔹', '⚪', '🔵', '🟦'], hint: 'Getting smaller and darker' },
+            { type: 'memory', desc: 'Memorize: 🎨🎭🎪🎬🎮🎯🎲', sequence: ['🎨', '🎭', '🎪', '🎬', '🎮', '🎯', '🎲'], hint: 'Seven entertainment items' },
+            { type: 'order', desc: 'Sort by atomic number', items: ['H', 'He', 'Li', 'Be'], correctOrder: ['H', 'He', 'Li', 'Be'], hint: 'Already in order!' },
+            { type: 'math', desc: 'Square root: √16=?', answer: '4', options: ['2', '3', '4', '5'], hint: '4×4=16' },
+            { type: 'logic', desc: 'XOR: True⊕False=?', answer: 'True', options: ['True', 'False'], hint: 'Different values = True' },
+            { type: 'pattern', desc: 'Powers of 2: 2,4,8,16,?', answer: '32', options: ['24', '28', '32', '36'], hint: 'Double each time' },
+
+            // Levels 61-70: Master Challenges
+            { type: 'grid', desc: 'Create a spiral pattern', gridSize: 5, pattern: 'spiral', hint: 'Start from outside, spiral inward' },
+            { type: 'logic', desc: 'If A→B and B→C, then A→?', answer: 'C', options: ['A', 'B', 'C', 'D'], hint: 'Transitive property' },
+            { type: 'math', desc: '🌟²+🌙²=25, 🌟=3, 🌙=?', answer: '4', options: ['3', '4', '5', '6'], hint: 'Pythagorean: 3²+4²=25' },
+            { type: 'sequence', desc: 'Triangular: 1,3,6,10,15,?', answer: '21', options: ['18', '20', '21', '24'], hint: 'Add 6 to 15' },
+            { type: 'pattern', desc: 'Hexadecimal: A,B,C,D,E,?', answer: 'F', options: ['E', 'F', 'G', '10'], hint: 'Hex goes to F before 10' },
+            { type: 'memory', desc: 'Reverse: 9️⃣8️⃣7️⃣6️⃣5️⃣4️⃣3️⃣2️⃣1️⃣', sequence: ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣'], hint: 'Flip the countdown' },
+            { type: 'logic', desc: 'NOT(True AND False)=?', answer: 'True', options: ['True', 'False'], hint: 'AND gives False, NOT flips it' },
+            { type: 'order', desc: 'Sort by complexity: simple to complex', items: ['⚪', '🔵', '🎯', '🌈'], correctOrder: ['⚪', '🔵', '🎯', '🌈'], hint: 'Circle is simplest' },
+            { type: 'math', desc: 'Factorial: 5!=?', answer: '120', options: ['60', '100', '120', '150'], hint: '5×4×3×2×1' },
+            { type: 'pattern', desc: 'Final Challenge: 🎓🏆🎯🎪🎨🎭🎬🎮🎲🎰', answer: '🎉', options: ['🎉', '🎊', '🎈', '🎁'], hint: 'Celebration time!' }
+        ];
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeRemaining = maxTimeForLevel;
+            updateTimer();
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimer();
+                
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    gameOver();
+                }
+            }, 1000);
+        }
+
+        function updateTimer() {
+            const display = document.getElementById('timeDisplay');
+            display.textContent = `${timeRemaining}s`;
+            
+            if (timeRemaining <= 5) {
+                display.style.color = '#ff5252';
+                display.classList.add('pulse');
+            } else {
+                display.style.color = '#764ba2';
+                display.classList.remove('pulse');
+            }
+        }
+
+        function gameOver() {
+            const msg = document.getElementById('successMessage');
+            
+            // Reduce time by 2 seconds
+            maxTimeForLevel -= 2;
+            
+            if (maxTimeForLevel <= 0) {
+                // Restart entire game
+                msg.textContent = '💀 Game Over! Starting from Level 1';
+                msg.style.background = 'linear-gradient(135deg, #ff5252 0%, #ff6b6b 100%)';
+                msg.classList.add('show');
+                
+                setTimeout(() => {
+                    msg.classList.remove('show');
+                    msg.style.background = 'linear-gradient(135deg, #11998e 0%, #38ef7d 100%)';
+                    currentLevel = 1;
+                    maxTimeForLevel = 10;
+                    document.getElementById('currentLevel').textContent = currentLevel;
+                    updateProgress();
+                    loadLevel(currentLevel);
+                }, 2500);
+            } else {
+                // Retry same level with less time
+                msg.textContent = `⏰ Time's Up! Now ${maxTimeForLevel}s to complete`;
+                msg.style.background = 'linear-gradient(135deg, #ff5252 0%, #ff6b6b 100%)';
+                msg.classList.add('show');
+                
+                setTimeout(() => {
+                    msg.classList.remove('show');
+                    msg.style.background = 'linear-gradient(135deg, #11998e 0%, #38ef7d 100%)';
+                    loadLevel(currentLevel);
+                }, 2000);
+            }
+        }
+
+        function updateProgress() {
+            const progress = (currentLevel / 70) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function showHint() {
+            const hintText = document.getElementById('hintText');
+            hintText.textContent = '💡 ' + levels[currentLevel - 1].hint;
+            hintText.classList.add('show');
+            setTimeout(() => hintText.classList.remove('show'), 5000);
+        }
+
+        function restartLevel() {
+            maxTimeForLevel = 10; // Reset timer when manually restarting
+            loadLevel(currentLevel);
+        }
+
+        function nextLevel() {
+            if (currentLevel < 70) {
+                currentLevel++;
+                maxTimeForLevel = 10; // Reset timer for new level
+                document.getElementById('currentLevel').textContent = currentLevel;
+                updateProgress();
+                loadLevel(currentLevel);
+            } else {
+                showVictory();
+            }
+        }
+
+        function showSuccess() {
+            clearInterval(timerInterval);
+            const msg = document.getElementById('successMessage');
+            msg.textContent = 'Level Complete! 🎉';
+            msg.classList.add('show');
+            
+            // Show stars based on time remaining
+            let stars = 3;
+            if (timeRemaining < 15) stars = 2;
+            if (timeRemaining < 5) stars = 1;
+            
+            const starsDisplay = document.getElementById('starsDisplay');
+            starsDisplay.innerHTML = '';
+            for (let i = 0; i < stars; i++) {
+                starsDisplay.innerHTML += '<span class="star">⭐</span>';
+            }
+            
+            setTimeout(() => {
+                msg.classList.remove('show');
+                nextLevel();
+            }, 1500);
+        }
+
+        function showVictory() {
+            const msg = document.getElementById('successMessage');
+            msg.textContent = '🎉 You completed all 70 levels! 🎉';
+            msg.classList.add('show');
+        }
+
+        function loadLevel(level) {
+            startTimer();
+            const levelConfig = levels[level - 1];
+            const gameArea = document.getElementById('gameArea');
+            const desc = document.getElementById('challengeDesc');
+            
+            desc.textContent = levelConfig.desc;
+            gameArea.innerHTML = '';
+            document.getElementById('hintText').classList.remove('show');
+            document.getElementById('starsDisplay').innerHTML = '';
+            
+            levelData = {};
+
+            switch(levelConfig.type) {
+                case 'sort':
+                    createSortLevel(levelConfig);
+                    break;
+                case 'order':
+                    createOrderLevel(levelConfig);
+                    break;
+                case 'choice':
+                    createChoiceFromItems(levelConfig);
+                    break;
+                case 'pattern':
+                case 'sequence':
+                case 'logic':
+                case 'math':
+                    createChoiceLevel(levelConfig);
+                    break;
+                case 'memory':
+                    createMemoryLevel(levelConfig);
+                    break;
+                case 'match':
+                    createMatchLevel(levelConfig);
+                    break;
+                case 'count':
+                    createCountLevel(levelConfig);
+                    break;
+                case 'grid':
+                    createGridLevel(levelConfig);
+                    break;
+            }
+        }
+
+        function createSortLevel(config) {
+            const gameArea = document.getElementById('gameArea');
+            
+            // Create drop zones
+            const zonesContainer = document.createElement('div');
+            zonesContainer.style.marginBottom = '20px';
+            
+            config.categories.forEach((cat, idx) => {
+                const zone = document.createElement('div');
+                zone.className = 'drop-zone';
+                zone.textContent = cat;
+                zone.dataset.category = cat;
+                zone.style.marginBottom = '10px';
+                zone.style.minHeight = '100px';
+                zone.style.display = 'flex';
+                zone.style.flexWrap = 'wrap';
+                zone.style.gap = '10px';
+                zone.style.alignItems = 'center';
+                zone.style.justifyContent = 'center';
+                zone.addEventListener('dragover', handleDragOver);
+                zone.addEventListener('drop', handleDrop);
+                zone.addEventListener('dragleave', handleDragLeave);
+                zonesContainer.appendChild(zone);
+            });
+            
+            gameArea.appendChild(zonesContainer);
+            
+            // Create draggable items
+            const itemsContainer = document.createElement('div');
+            itemsContainer.style.position = 'relative';
+            itemsContainer.style.minHeight = '120px';
+            itemsContainer.style.display = 'flex';
+            itemsContainer.style.flexWrap = 'wrap';
+            itemsContainer.style.gap = '10px';
+            itemsContainer.style.justifyContent = 'center';
+            itemsContainer.style.padding = '20px';
+            itemsContainer.style.background = 'white';
+            itemsContainer.style.borderRadius = '10px';
+            
+            levelData.correctMap = config.correctMap;
+            
+            const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#f9ca24', '#6c5ce7', '#fd79a8'];
+            config.items.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = 'draggable';
+                div.textContent = item;
+                div.draggable = true;
+                div.dataset.item = item;
+                div.style.position = 'relative';
+                div.style.background = colors[idx % colors.length];
+                div.style.color = 'white';
+                
+                div.addEventListener('dragstart', handleDragStart);
+                div.addEventListener('dragend', handleDragEnd);
+                
+                itemsContainer.appendChild(div);
+            });
+            
+            gameArea.appendChild(itemsContainer);
+        }
+
+        function handleDragStart(e) {
+            e.target.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/html', e.target.innerHTML);
+            e.dataTransfer.setData('item', e.target.dataset.item);
+        }
+
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+        }
+
+        function handleDragOver(e) {
+            if (e.preventDefault) e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            e.currentTarget.classList.add('drag-over');
+            return false;
+        }
+
+        function handleDragLeave(e) {
+            e.currentTarget.classList.remove('drag-over');
+        }
+
+        function handleDrop(e) {
+            if (e.stopPropagation) e.stopPropagation();
+            e.currentTarget.classList.remove('drag-over');
+            
+            const dragging = document.querySelector('.dragging');
+            if (dragging && e.currentTarget.classList.contains('drop-zone')) {
+                e.currentTarget.appendChild(dragging);
+                checkSortComplete();
+            }
+            
+            return false;
+        }
+
+        function checkSortComplete() {
+            const zones = document.querySelectorAll('.drop-zone');
+            let allCorrect = true;
+            let totalPlaced = 0;
+            
+            zones.forEach(zone => {
+                const category = zone.dataset.category;
+                const items = zone.querySelectorAll('.draggable');
+                totalPlaced += items.length;
+                
+                items.forEach(item => {
+                    const itemValue = item.dataset.item;
+                    if (levelData.correctMap[itemValue] !== category) {
+                        allCorrect = false;
+                    }
+                });
+            });
+            
+            // Check if all items are placed
+            const totalItems = Object.keys(levelData.correctMap).length;
+            
+            if (totalPlaced === totalItems && allCorrect) {
+                showSuccess();
+            }
+        }
+
+        function createOrderLevel(config) {
+            const gameArea = document.getElementById('gameArea');
+            
+            // Create a single zone for ordering
+            const orderZone = document.createElement('div');
+            orderZone.className = 'drop-zone';
+            orderZone.style.minHeight = '120px';
+            orderZone.style.display = 'flex';
+            orderZone.style.flexWrap = 'wrap';
+            orderZone.style.gap = '10px';
+            orderZone.style.alignItems = 'center';
+            orderZone.style.justifyContent = 'center';
+            orderZone.style.marginBottom = '20px';
+            orderZone.style.padding = '20px';
+            orderZone.id = 'orderZone';
+            orderZone.addEventListener('dragover', handleDragOver);
+            orderZone.addEventListener('drop', handleDropOrder);
+            orderZone.addEventListener('dragleave', handleDragLeave);
+            
+            gameArea.appendChild(orderZone);
+            
+            // Create draggable items
+            const itemsContainer = document.createElement('div');
+            itemsContainer.style.display = 'flex';
+            itemsContainer.style.flexWrap = 'wrap';
+            itemsContainer.style.gap = '10px';
+            itemsContainer.style.justifyContent = 'center';
+            itemsContainer.style.padding = '20px';
+            itemsContainer.style.background = 'white';
+            itemsContainer.style.borderRadius = '10px';
+            itemsContainer.id = 'itemsContainer';
+            itemsContainer.addEventListener('dragover', handleDragOver);
+            itemsContainer.addEventListener('drop', handleDropOrder);
+            itemsContainer.addEventListener('dragleave', handleDragLeave);
+            
+            levelData.correctOrder = config.correctOrder;
+            
+            const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#f9ca24', '#6c5ce7', '#fd79a8'];
+            const shuffled = [...config.items].sort(() => Math.random() - 0.5);
+            
+            shuffled.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = 'draggable';
+                div.textContent = item;
+                div.draggable = true;
+                div.dataset.item = item;
+                div.style.position = 'relative';
+                div.style.background = colors[idx % colors.length];
+                div.style.color = 'white';
+                
+                div.addEventListener('dragstart', handleDragStart);
+                div.addEventListener('dragend', handleDragEnd);
+                
+                itemsContainer.appendChild(div);
+            });
+            
+            gameArea.appendChild(itemsContainer);
+            
+            // Add submit button
+            const submitBtn = document.createElement('button');
+            submitBtn.className = 'submit-btn';
+            submitBtn.textContent = 'Check Order';
+            submitBtn.onclick = checkOrder;
+            gameArea.appendChild(submitBtn);
+        }
+
+        function handleDropOrder(e) {
+            if (e.stopPropagation) e.stopPropagation();
+            e.currentTarget.classList.remove('drag-over');
+            
+            const dragging = document.querySelector('.dragging');
+            if (dragging) {
+                e.currentTarget.appendChild(dragging);
+            }
+            
+            return false;
+        }
+
+        function checkOrder() {
+            const orderZone = document.getElementById('orderZone');
+            const items = orderZone.querySelectorAll('.draggable');
+            
+            if (items.length === 0) {
+                // No items in order zone yet
+                orderZone.style.borderColor = '#ff5252';
+                playBeep(200, 0.3);
+                setTimeout(() => {
+                    orderZone.style.borderColor = '#667eea';
+                }, 500);
+                return;
+            }
+            
+            const userOrder = Array.from(items).map(item => item.dataset.item);
+            
+            if (JSON.stringify(userOrder) === JSON.stringify(levelData.correctOrder)) {
+                showSuccess();
+            } else {
+                orderZone.style.borderColor = '#ff5252';
+                playBeep(200, 0.3);
+                setTimeout(() => {
+                    orderZone.style.borderColor = '#667eea';
+                }, 500);
+            }
+        }
+
+        function createChoiceFromItems(config) {
+            const gameArea = document.getElementById('gameArea');
+            
+            const optionsContainer = document.createElement('div');
+            optionsContainer.style.display = 'flex';
+            optionsContainer.style.flexWrap = 'wrap';
+            optionsContainer.style.gap = '15px';
+            optionsContainer.style.justifyContent = 'center';
+            optionsContainer.style.marginTop = '30px';
+            
+            levelData.answered = false;
+            
+            config.items.forEach((option, idx) => {
+                const btn = document.createElement('div');
+                btn.className = 'clickable-item';
+                btn.textContent = option;
+                
+                const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#f9ca24', '#6c5ce7', '#fd79a8'];
+                btn.style.background = colors[idx % colors.length];
+                btn.style.color = 'white';
+                
+                btn.onclick = () => {
+                    if (levelData.answered) return;
+                    
+                    if (option === config.answer) {
+                        btn.style.background = '#38ef7d';
+                        levelData.answered = true;
+                        playBeep(1000, 0.2);
+                        setTimeout(showSuccess, 500);
+                    } else {
+                        btn.style.background = '#ff5252';
+                        btn.style.transform = 'translateX(-10px)';
+                        playBeep(200, 0.3);
+                        setTimeout(() => {
+                            btn.style.background = colors[idx % colors.length];
+                            btn.style.transform = 'translateX(0)';
+                        }, 300);
+                    }
+                };
+                
+                optionsContainer.appendChild(btn);
+            });
+            
+            gameArea.appendChild(optionsContainer);
+        }
+
+
+        function createChoiceLevel(config) {
+            const gameArea = document.getElementById('gameArea');
+            
+            const optionsContainer = document.createElement('div');
+            optionsContainer.style.display = 'flex';
+            optionsContainer.style.flexWrap = 'wrap';
+            optionsContainer.style.gap = '15px';
+            optionsContainer.style.justifyContent = 'center';
+            optionsContainer.style.marginTop = '30px';
+            
+            levelData.answered = false;
+            
+            config.options.forEach((option, idx) => {
+                const btn = document.createElement('div');
+                btn.className = 'clickable-item';
+                btn.textContent = option;
+                
+                const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#f9ca24', '#6c5ce7', '#fd79a8'];
+                btn.style.background = colors[idx % colors.length];
+                btn.style.color = 'white';
+                
+                btn.onclick = () => {
+                    if (levelData.answered) return;
+                    
+                    if (option === config.answer) {
+                        btn.style.background = '#38ef7d';
+                        levelData.answered = true;
+                        playBeep(1000, 0.2);
+                        setTimeout(showSuccess, 500);
+                    } else {
+                        btn.style.background = '#ff5252';
+                        btn.style.transform = 'translateX(-10px)';
+                        playBeep(200, 0.3);
+                        setTimeout(() => {
+                            btn.style.background = colors[idx % colors.length];
+                            btn.style.transform = 'translateX(0)';
+                        }, 300);
+                    }
+                };
+                
+                optionsContainer.appendChild(btn);
+            });
+            
+            gameArea.appendChild(optionsContainer);
+        }
+
+        function createMemoryLevel(config) {
+            const gameArea = document.getElementById('gameArea');
+            
+            // Show sequence temporarily
+            const sequenceDisplay = document.createElement('div');
+            sequenceDisplay.className = 'pattern-display';
+            sequenceDisplay.style.marginBottom = '30px';
+            sequenceDisplay.id = 'memorySequence';
+            
+            config.sequence.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'pattern-item';
+                div.textContent = item;
+                div.style.background = '#667eea';
+                div.style.color = 'white';
+                sequenceDisplay.appendChild(div);
+            });
+            
+            gameArea.appendChild(sequenceDisplay);
+            
+            // Pause timer during memorization
+            clearInterval(timerInterval);
+            
+            // Hide after 3 seconds, remove from DOM, and restart timer
+            setTimeout(() => {
+                if (sequenceDisplay && sequenceDisplay.parentNode) {
+                    sequenceDisplay.parentNode.removeChild(sequenceDisplay);
+                }
+                createMemoryInput(config);
+                startTimer();
+            }, 3000);
+        }
+
+        function createMemoryInput(config) {
+            const gameArea = document.getElementById('gameArea');
+            
+            levelData.userSequence = [];
+            levelData.targetSequence = config.sequence;
+            
+            const inputContainer = document.createElement('div');
+            inputContainer.style.marginTop = '20px';
+            
+            const sequenceInput = document.createElement('div');
+            sequenceInput.className = 'sequence-input';
+            
+            config.sequence.forEach(() => {
+                const slot = document.createElement('div');
+                slot.className = 'sequence-slot';
+                sequenceInput.appendChild(slot);
+            });
+            
+            inputContainer.appendChild(sequenceInput);
+            
+            // Create option buttons
+            const uniqueItems = [...new Set(config.sequence)];
+            const optionsDiv = document.createElement('div');
+            optionsDiv.style.display = 'flex';
+            optionsDiv.style.gap = '10px';
+            optionsDiv.style.justifyContent = 'center';
+            optionsDiv.style.marginTop = '20px';
+            
+            uniqueItems.forEach((item, idx) => {
+                const btn = document.createElement('div');
+                btn.className = 'clickable-item';
+                btn.textContent = item;
+                const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#f9ca24', '#6c5ce7'];
+                btn.style.background = colors[idx % colors.length];
+                btn.style.color = 'white';
+                
+                btn.onclick = () => {
+                    if (levelData.userSequence.length < config.sequence.length) {
+                        levelData.userSequence.push(item);
+                        const slots = sequenceInput.querySelectorAll('.sequence-slot');
+                        slots[levelData.userSequence.length - 1].textContent = item;
+                        
+                        if (levelData.userSequence.length === config.sequence.length) {
+                            checkMemorySequence();
+                        }
+                    }
+                };
+                
+                optionsDiv.appendChild(btn);
+            });
+            
+            inputContainer.appendChild(optionsDiv);
+            gameArea.appendChild(inputContainer);
+        }
+
+        function checkMemorySequence() {
+            const correct = JSON.stringify(levelData.userSequence) === 
+                          JSON.stringify(levelData.targetSequence);
+            
+            if (correct) {
+                setTimeout(showSuccess, 500);
+            } else {
+                const slots = document.querySelectorAll('.sequence-slot');
+                slots.forEach(slot => {
+                    slot.style.background = '#ff5252';
+                    slot.style.color = 'white';
+                });
+                
+                playBeep(200, 0.3); // Error sound
+                
+                setTimeout(() => {
+                    levelData.userSequence = [];
+                    slots.forEach(slot => {
+                        slot.textContent = '';
+                        slot.style.background = 'white';
+                        slot.style.color = 'black';
+                    });
+                }, 1000);
+            }
+        }
+
+        function createMatchLevel(config) {
+            const gameArea = document.getElementById('gameArea');
+            
+            levelData.matches = [];
+            levelData.selected = null;
+            
+            const allItems = config.pairs.flat();
+            const shuffled = allItems.sort(() => Math.random() - 0.5);
+            
+            const grid = document.createElement('div');
+            grid.style.display = 'grid';
+            grid.style.gridTemplateColumns = 'repeat(3, 1fr)';
+            grid.style.gap = '15px';
+            grid.style.maxWidth = '400px';
+            grid.style.margin = '0 auto';
+            
+            shuffled.forEach((item, idx) => {
+                const btn = document.createElement('div');
+                btn.className = 'clickable-item';
+                btn.textContent = item;
+                btn.dataset.item = item;
+                
+                const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#f9ca24', '#6c5ce7', '#fd79a8'];
+                btn.style.background = colors[idx % colors.length];
+                btn.style.color = 'white';
+                
+                btn.onclick = () => handleMatchClick(btn, config.pairs);
+                
+                grid.appendChild(btn);
+            });
+            
+            gameArea.appendChild(grid);
+        }
+
+        function handleMatchClick(btn, pairs) {
+            if (btn.style.opacity === '0.3') return;
+            
+            if (!levelData.selected) {
+                levelData.selected = btn;
+                btn.style.transform = 'scale(1.1)';
+                btn.style.boxShadow = '0 0 20px rgba(102, 126, 234, 0.8)';
+            } else {
+                if (levelData.selected === btn) {
+                    // Deselect if clicking same item
+                    btn.style.transform = 'scale(1)';
+                    btn.style.boxShadow = '';
+                    levelData.selected = null;
+                    return;
+                }
+                
+                const item1 = levelData.selected.dataset.item;
+                const item2 = btn.dataset.item;
+                
+                const isMatch = pairs.some(pair => 
+                    (pair[0] === item1 && pair[1] === item2) ||
+                    (pair[1] === item1 && pair[0] === item2)
+                );
+                
+                if (isMatch) {
+                    levelData.selected.style.opacity = '0.3';
+                    btn.style.opacity = '0.3';
+                    levelData.selected.style.transform = 'scale(1)';
+                    levelData.selected.style.boxShadow = '';
+                    levelData.matches.push([item1, item2]);
+                    
+                    playBeep(800, 0.1);
+                    
+                    if (levelData.matches.length === pairs.length) {
+                        setTimeout(showSuccess, 500);
+                    }
+                } else {
+                    levelData.selected.style.transform = 'scale(1)';
+                    levelData.selected.style.boxShadow = '';
+                    playBeep(200, 0.3);
+                }
+                
+                levelData.selected = null;
+            }
+        }
+
+        function createCountLevel(config) {
+            const gameArea = document.getElementById('gameArea');
+            
+            const display = document.createElement('div');
+            display.className = 'pattern-display';
+            display.style.fontSize = '48px';
+            display.style.marginBottom = '30px';
+            
+            config.items.forEach(item => {
+                const span = document.createElement('span');
+                span.textContent = item + ' ';
+                span.style.margin = '5px';
+                display.appendChild(span);
+            });
+            
+            gameArea.appendChild(display);
+            
+            const input = document.createElement('input');
+            input.type = 'number';
+            input.style.fontSize = '24px';
+            input.style.padding = '15px';
+            input.style.borderRadius = '10px';
+            input.style.border = '3px solid #667eea';
+            input.style.width = '150px';
+            input.style.textAlign = 'center';
+            input.style.display = 'block';
+            input.style.margin = '20px auto';
+            input.placeholder = '?';
+            
+            levelData.answered = false;
+            
+            const submitBtn = document.createElement('button');
+            submitBtn.className = 'submit-btn';
+            submitBtn.textContent = 'Submit Answer';
+            submitBtn.onclick = () => {
+                if (levelData.answered) return;
+                
+                if (parseInt(input.value) === config.answer) {
+                    input.style.borderColor = '#38ef7d';
+                    levelData.answered = true;
+                    playBeep(1000, 0.2);
+                    setTimeout(showSuccess, 500);
+                } else {
+                    input.style.borderColor = '#ff5252';
+                    playBeep(200, 0.3);
+                    input.value = '';
+                    setTimeout(() => {
+                        input.style.borderColor = '#667eea';
+                    }, 500);
+                }
+            };
+            
+            // Allow Enter key to submit
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    submitBtn.click();
+                }
+            });
+            
+            gameArea.appendChild(input);
+            gameArea.appendChild(submitBtn);
+            
+            // Focus input
+            setTimeout(() => input.focus(), 100);
+        }
+
+        function createGridLevel(config) {
+            const gameArea = document.getElementById('gameArea');
+            
+            levelData.gridClicks = [];
+            
+            const grid = document.createElement('div');
+            grid.className = 'grid-container';
+            grid.style.gridTemplateColumns = `repeat(${config.gridSize}, 1fr)`;
+            grid.style.maxWidth = '400px';
+            grid.style.margin = '0 auto';
+            
+            const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#f9ca24', '#6c5ce7', '#fd79a8', '#a29bfe', '#fd79a8'];
+            
+            for (let i = 0; i < config.gridSize * config.gridSize; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'grid-item';
+                cell.dataset.index = i;
+                cell.style.background = '#e0e0e0';
+                cell.textContent = '';
+                
+                cell.onclick = () => {
+                    const clickIndex = levelData.gridClicks.indexOf(i);
+                    if (clickIndex > -1) {
+                        // Unclick
+                        levelData.gridClicks.splice(clickIndex, 1);
+                        cell.style.background = '#e0e0e0';
+                        cell.textContent = '';
+                    } else {
+                        // Click
+                        levelData.gridClicks.push(i);
+                        cell.style.background = colors[levelData.gridClicks.length % colors.length];
+                        cell.textContent = '✓';
+                        playBeep(600, 0.05);
+                    }
+                };
+                
+                grid.appendChild(cell);
+            }
+            
+            gameArea.appendChild(grid);
+            
+            const submitBtn = document.createElement('button');
+            submitBtn.className = 'submit-btn';
+            submitBtn.textContent = 'Check Pattern';
+            submitBtn.onclick = () => checkGridPattern(config);
+            
+            gameArea.appendChild(submitBtn);
+        }
+
+        function checkGridPattern(config) {
+            // Simplified - just check if enough cells are clicked
+            const requiredClicks = config.pattern === 'diagonal' ? config.gridSize :
+                                 config.pattern === 'corners' ? 4 :
+                                 config.pattern === 'plus' ? config.gridSize * 2 - 1 :
+                                 config.pattern === 'checker' ? Math.floor((config.gridSize * config.gridSize) / 2) :
+                                 config.pattern === 'spiral' ? config.gridSize * config.gridSize :
+                                 config.gridSize;
+            
+            if (levelData.gridClicks.length >= requiredClicks) {
+                playBeep(1000, 0.2);
+                setTimeout(showSuccess, 500);
+            } else {
+                playBeep(200, 0.3);
+            }
+        }
+
+        // Initialize game
+        loadLevel(1);
+    </script>
+</body>
+</html>
