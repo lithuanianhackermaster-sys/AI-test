@@ -6,7 +6,7 @@ An engaging browser-based puzzle game with 70 progressively challenging levels d
 
 Simply open `index.html` in your web browser to start playing!
 
-**Live Demo:** [Play the game here](https://yourusername.github.io/ai-mind-challenge)
+**Live Demo:** [Play the game here](https://lithuanianhackermaster-sys.github.io/AI-test/)
 
 ## ✨ Features
 
@@ -155,3 +155,4 @@ If you enjoyed this game, please give it a ⭐ on GitHub!
 ---
 
 Made with ❤️ and JavaScript | © 2024 AI Mind Challenge
+
